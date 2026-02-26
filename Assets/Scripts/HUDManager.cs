@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
 
 public class HUDManager : MonoBehaviour
@@ -13,8 +12,11 @@ public class HUDManager : MonoBehaviour
     public TMP_Text worldText;
     public TMP_Text livesText;
 
+    [Header("Overlay Messages")]
+    public TMP_Text messageText;
+
     [Header("Settings")]
-    public float startTime = 400f;
+    public float startTime = 100f;
     public string worldLabel = "1-1";
     public int startLives = 3;
 
@@ -40,30 +42,28 @@ public class HUDManager : MonoBehaviour
         _timeRemaining = startTime;
         _timerRunning = true;
 
-        if (worldText != null)
-            worldText.text = worldLabel;
-
-        if (livesText != null)
-            livesText.text = $"x {startLives:D2}";
+        if (worldText != null) worldText.text = worldLabel;
+        if (livesText != null) livesText.text = $"x {startLives:D2}";
+        if (messageText != null) messageText.gameObject.SetActive(false);
 
         RefreshHUD();
     }
 
     void Update()
     {
-        if (_timerRunning)
-        {
-            _timeRemaining -= Time.deltaTime;
-            if (_timeRemaining <= 0f)
-            {
-                _timeRemaining = 0f;
-                _timerRunning = false;
-                OnTimeUp();
-            }
+        if (!_timerRunning) return;
 
-            if (timeText != null)
-                timeText.text = Mathf.CeilToInt(_timeRemaining).ToString("D3");
+        _timeRemaining -= Time.deltaTime;
+
+        if (_timeRemaining <= 0f)
+        {
+            _timeRemaining = 0f;
+            _timerRunning = false;
+            OnTimeUp();
         }
+
+        if (timeText != null)
+            timeText.text = Mathf.CeilToInt(_timeRemaining).ToString("D3");
     }
 
     public void AddScore(int amount)
@@ -76,25 +76,39 @@ public class HUDManager : MonoBehaviour
     public void AddCoin()
     {
         _coins++;
-        AddScore(200);
+        AddScore(100);
         if (coinText != null)
             coinText.text = $"x {_coins:D2}";
+    }
+
+    public void StopTimer()
+    {
+        _timerRunning = false;
+    }
+
+    public void ShowMessage(string msg)
+    {
+        if (messageText == null) return;
+        messageText.text = msg;
+        messageText.gameObject.SetActive(true);
+    }
+
+    public void ShowWin()
+    {
+        StopTimer();
+        ShowMessage("Level Clear!");
     }
 
     void RefreshHUD()
     {
-        if (scoreText != null)
-            scoreText.text = _score.ToString("D6");
-
-        if (coinText != null)
-            coinText.text = $"x {_coins:D2}";
-
-        if (timeText != null)
-            timeText.text = Mathf.CeilToInt(_timeRemaining).ToString("D3");
+        if (scoreText != null) scoreText.text = _score.ToString("D6");
+        if (coinText != null) coinText.text = $"x {_coins:D2}";
+        if (timeText != null) timeText.text = Mathf.CeilToInt(_timeRemaining).ToString("D3");
     }
 
     void OnTimeUp()
     {
-        Debug.Log("Time's up!");
+        Debug.Log("Time's up! Player failed.");
+        ShowMessage("Time's Up!");
     }
 }
